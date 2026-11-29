@@ -71,6 +71,7 @@ fun MobilePlayerScreen(onClose: () -> Unit) {
     val program = remember(programs, now, channel?.key) { channel?.let { vm.currentProgram(it.key, now) } }
 
     com.nuvio.tv.livetv.ui.PauseLiveTvInBackground(vm.playback)
+    com.nuvio.tv.livetv.ui.KeepScreenAwake(true)
     // Controls hide after 4 s.
     LaunchedEffect(controls, shownAt) {
         if (controls) { delay(4_000); if (System.currentTimeMillis() - shownAt >= 3_900) controls = false }

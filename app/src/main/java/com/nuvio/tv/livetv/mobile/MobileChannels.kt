@@ -296,6 +296,8 @@ internal fun MiniPlayer(vm: LiveTvViewModel, onFullscreen: () -> Unit, onClose: 
     val programs by vm.programs.collectAsStateWithLifecycle()
     val channel = vm.playback.playingChannel?.takeIf { it.key == playback.channelKey }
     val program = remember(programs, now, channel?.key) { channel?.let { vm.currentProgram(it.key, now) } }
+    // The phone's screen stays on while a channel plays here (it went dark and stopped it).
+    com.nuvio.tv.livetv.ui.KeepScreenAwake(!playback.userPaused)
     Column(Modifier.fillMaxWidth().background(Color.Black)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clickable(onClick = onFullscreen)) {
             com.nuvio.tv.livetv.ui.LivePlayerSurface(
