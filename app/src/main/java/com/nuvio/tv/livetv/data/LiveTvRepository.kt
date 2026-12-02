@@ -189,6 +189,14 @@ class LiveTvRepository @Inject constructor(
     // ---------------------------------------------------------------- sources CRUD
 
     suspend fun addPlaylist(name: String, url: String, userAgent: String = ""): String {
+        // An Xtream provider's M3U link (…/get.php?username=…&password=…): added as an Xtream
+        // login instead. Its API answers where the big get.php file often times out or is off,
+        // and get.php is still tried if the API isn't there.
+        val isGetPhp = runCatching { java.net.URI(url.trim()).path.orEmpty().endsWith("get.php", ignoreCase = true) }.getOrDefault(false)
+        val login = PlaylistSource.credentialsFromLink(url)
+        if (isGetPhp && login != null && userAgent.isBlank()) {
+            return addXtream(name.ifBlank { "Xtream" }, url.trim(), login.first, login.second)
+        }
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists { it + PlaylistSource(id = id, name = name.ifBlank { "Playlist" }, url = url.trim(), userAgent = userAgent.trim()) }
         scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(id)) }
